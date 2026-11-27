@@ -1,6 +1,6 @@
 # Promaco SpA — Tienda Online (React) · Evaluación Parcial 3
 
-Frontend en **React + Bootstrap 5** integrado con la **API REST Spring Boot** de Promaco (proyecto `promaco-backend`, en su propio repositorio).
+Frontend en **React + Bootstrap 5** integrado con la **API REST Spring Boot** de Promaco ([repositorio backend](https://github.com/Moise65/Promaco-SPA-Backend)).
 Los productos, categorías, usuarios y órdenes ya **no** están en localStorage: se piden a la API, que los guarda en **PostgreSQL** (AWS EC2).
 El inicio de sesión usa **JWT** con roles **admin** y **cliente**.
 
@@ -10,13 +10,11 @@ El inicio de sesión usa **JWT** con roles **admin** y **cliente**.
 
 Requisitos: **Node.js 18 o superior** y el **backend encendido** (local o en EC2).
 
-1. Copia `.env.example` como `.env` y escribe la URL de la API:
+1. Copia `.env.example` como `.env` (ya trae la URL de la API en AWS EC2):
 
    ```bash
-   # backend en tu PC
-   VITE_API_URL=http://localhost:8080/api
-   # backend en AWS EC2
-   VITE_API_URL=http://IP_PUBLICA_EC2:8080/api
+   cp .env.example .env
+   # contenido: VITE_API_URL=http://98.89.130.7:8080/api
    ```
 
 2. Instala y ejecuta:
@@ -31,6 +29,14 @@ Requisitos: **Node.js 18 o superior** y el **backend encendido** (local o en EC2
    ```
 
 > Si cambias `.env`, detén `npm run dev` (Ctrl + C) y vuelve a ejecutarlo.
+
+## Despliegue
+
+| Recurso | URL |
+|---|---|
+| API (AWS EC2, IP elástica) | http://98.89.130.7:8080/api |
+| Swagger | http://98.89.130.7:8080/swagger-ui/index.html |
+| Frontend | http://localhost:5173 (con `npm run dev`) |
 
 ## Usuarios de prueba (los crea el backend la primera vez)
 
@@ -80,7 +86,7 @@ Solo el **carrito** (`promaco_carrito`), la **última orden** para mostrar el re
 ## Desplegar el frontend en EC2 (opcional, Desafío 2 de la guía)
 
 ```bash
-npm run build                                   # genera /dist con VITE_API_URL de EC2
+npm run build                                   # genera /dist con VITE_API_URL de EC2 (98.89.130.7)
 # en la EC2 (Amazon Linux 2023):
 sudo dnf install nginx -y
 sudo cp -r dist/* /usr/share/nginx/html/
