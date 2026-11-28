@@ -5,7 +5,8 @@
 //
 // Flujo:
 //  1. Login → POST /api/auth/login → el backend devuelve { token, usuario }.
-//  2. Se guardan en localStorage (api/sesion.js) → la sesión sobrevive a recargas.
+//  2. Se guardan en sessionStorage (api/sesion.js) → la sesión sobrevive a F5
+//     y se borra al cerrar la pestaña.
 //  3. Al recargar la página, se pide un token nuevo (POST /api/auth/renovar):
 //     así se comprueba que el token sigue siendo válido y se renueva.
 //  4. Antes de que expire, se renueva solo.

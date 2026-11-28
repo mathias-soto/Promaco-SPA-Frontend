@@ -1,5 +1,5 @@
 // =========================================================
-// PRUEBAS DE ESTADO, EVENTOS E INTEGRACIÓN CON LA API (fetch simulado)
+// PRUEBAS DE ESTADO, EVENTOS E INTEGRACIÓN CON LA API (axios simulado)
 // =========================================================
 import { screen, fireEvent, render } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -12,12 +12,15 @@ import RutaAdmin from '../components/layout/RutaAdmin';
 import RutaPrivada from '../components/layout/RutaPrivada';
 import { SesionProvider } from '../context/SesionContext';
 import { CarritoProvider } from '../context/CarritoContext';
-import { renderConApp, simularApi, tokenDePrueba, CATEGORIAS, PRODUCTOS, ADMIN, CLIENTE } from './ayudantes';
+import { renderConApp, simularApi, urlDe, metodoDe, tokenDePrueba, CATEGORIAS, PRODUCTOS, ADMIN, CLIENTE } from './ayudantes';
 import { agregarAlCarrito, ultimaOrden } from '../data/db';
 import { guardarSesion } from '../api/sesion';
 
 // Antes de cada prueba se parte sin sesión ni carrito
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  sessionStorage.clear();
+});
 
 // Renderiza una ruta protegida con su página de destino
 function renderRutaProtegida(guardia) {
@@ -66,7 +69,7 @@ describe('Pruebas de estado: Login', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
 
     expect((await screen.findByRole('alert')).textContent).toBe('Correo o contraseña incorrectos');
-    expect(localStorage.getItem('promaco_token')).toBeNull();
+    expect(sessionStorage.getItem('promaco_token')).toBeNull();
   });
 
   it('un administrador con datos correctos guarda el token JWT y va al panel', async () => {
@@ -78,7 +81,7 @@ describe('Pruebas de estado: Login', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
 
     expect(await screen.findByRole('heading', { name: 'Panel admin' })).toBeTruthy();
-    expect(localStorage.getItem('promaco_token')).toBe(token);
+    expect(sessionStorage.getItem('promaco_token')).toBe(token);
   });
 });
 
@@ -127,8 +130,9 @@ describe('Pruebas de estado: Contacto', () => {
 });
 
 describe('Integración con la API: catálogo', () => {
+  let espia;
   beforeEach(() => {
-    simularApi({ 'GET /productos': { cuerpo: PRODUCTOS }, 'GET /categorias': { cuerpo: CATEGORIAS } });
+    espia = simularApi({ 'GET /productos': { cuerpo: PRODUCTOS }, 'GET /categorias': { cuerpo: CATEGORIAS } });
   });
 
   it('muestra los productos que entrega GET /api/productos', async () => {
@@ -139,11 +143,11 @@ describe('Integración con la API: catálogo', () => {
   it('al escribir en el buscador se filtra la lista (estado) sin volver a llamar a la API', async () => {
     renderConApp(<Productos />);
     await screen.findAllByTestId('producto-card');
-    const llamadas = window.fetch.mock.calls.length;
+    const llamadas = espia.mock.calls.length;
 
     fireEvent.change(screen.getByLabelText('Buscar'), { target: { value: 'cemento' } });
     expect(screen.getAllByTestId('producto-card').length).toBe(1);
-    expect(window.fetch.mock.calls.length).toBe(llamadas);
+    expect(espia.mock.calls.length).toBe(llamadas);
   });
 
   it('el filtro de categoría y el botón Limpiar actualizan la lista', async () => {
@@ -177,7 +181,7 @@ describe('Integración con la API: panel admin y checkout', () => {
     expect(confirmar).toHaveBeenCalled();
     await screen.findByText(/Se eliminó/);
     expect(screen.queryByText('Gravilla Saco 25kg')).toBeNull();
-    expect(espia.mock.calls.some(([url, op]) => url.endsWith('/productos/4') && op.method === 'DELETE')).toBe(true);
+    expect(espia.mock.calls.some((c) => urlDe(c).endsWith('/productos/4') && metodoDe(c) === 'DELETE')).toBe(true);
   });
 
   it('si el usuario cancela la confirmación, NO se llama al backend', async () => {
@@ -189,7 +193,7 @@ describe('Integración con la API: panel admin y checkout', () => {
     fireEvent.click(fila.querySelector('.btn-outline-danger'));
 
     expect(screen.getByText('Gravilla Saco 25kg')).toBeTruthy();
-    expect(espia.mock.calls.some(([, op]) => op.method === 'DELETE')).toBe(false);
+    expect(espia.mock.calls.some((c) => metodoDe(c) === 'DELETE')).toBe(false);
   });
 
   it('el checkout envía la compra a POST /api/ordenes y va a "compra con error" si el backend la rechaza por stock', async () => {

@@ -1,7 +1,9 @@
 // =========================================================
 // SESIÓN EN EL NAVEGADOR
-// Guarda el token JWT y los datos del usuario en localStorage,
-// para que la sesión siga activa aunque se recargue la página.
+// Guarda el token JWT y los datos del usuario en sessionStorage:
+//  - la sesión sigue activa si se recarga la página (F5)
+//  - se BORRA sola al cerrar la pestaña o el navegador
+//    (más seguro que localStorage, que queda guardado para siempre)
 //
 // Seguridad:
 //  - El token está FIRMADO por el backend: si alguien lo modifica,
@@ -40,17 +42,17 @@ export function tokenVigente(token) {
 }
 
 export function guardarSesion({ token, usuario }) {
-  localStorage.setItem(CLAVE_TOKEN, token);
-  localStorage.setItem(CLAVE_USUARIO, JSON.stringify(usuario));
+  sessionStorage.setItem(CLAVE_TOKEN, token);
+  sessionStorage.setItem(CLAVE_USUARIO, JSON.stringify(usuario));
 }
 
 export function actualizarUsuarioGuardado(usuario) {
-  localStorage.setItem(CLAVE_USUARIO, JSON.stringify(usuario));
+  sessionStorage.setItem(CLAVE_USUARIO, JSON.stringify(usuario));
 }
 
 // Devuelve el token solo si sigue vigente; si venció, limpia la sesión
 export function obtenerToken() {
-  const token = localStorage.getItem(CLAVE_TOKEN);
+  const token = sessionStorage.getItem(CLAVE_TOKEN);
   if (!token) return null;
   if (!tokenVigente(token)) {
     borrarSesion();
@@ -61,7 +63,7 @@ export function obtenerToken() {
 
 export function obtenerUsuarioGuardado() {
   try {
-    const texto = localStorage.getItem(CLAVE_USUARIO);
+    const texto = sessionStorage.getItem(CLAVE_USUARIO);
     return texto ? JSON.parse(texto) : null;
   } catch {
     return null;
@@ -69,6 +71,6 @@ export function obtenerUsuarioGuardado() {
 }
 
 export function borrarSesion() {
-  localStorage.removeItem(CLAVE_TOKEN);
-  localStorage.removeItem(CLAVE_USUARIO);
+  sessionStorage.removeItem(CLAVE_TOKEN);
+  sessionStorage.removeItem(CLAVE_USUARIO);
 }

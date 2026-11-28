@@ -1,3 +1,6 @@
+import { AxiosError } from 'axios';
+import { onTestFinished } from 'vitest';
+import { api } from '../api/cliente';
 // Funciones de ayuda compartidas por las pruebas.
 import { render } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -39,23 +42,34 @@ export const productoDePrueba = {
 
 // ---------------------------------------------------------
 // MOCK DE LA API REST
-// Reemplaza window.fetch por una función falsa (vi.spyOn), para
-// probar el frontend sin tener el backend encendido.
+// Reemplaza el "adapter" de axios (la parte que hace la petición
+// de red) por una función falsa (vi.fn), para probar el frontend
+// sin tener el backend encendido. Los interceptores sí se ejecutan.
 // "rutas" asocia "MÉTODO /ruta" con { estado, cuerpo }.
-// Devuelve el espía para revisar qué peticiones se hicieron.
+// Devuelve el espía: cada llamada recibe el config de axios
+// (url, method, headers, data).
 // ---------------------------------------------------------
-export function simularApi(rutas) {
-  return vi.spyOn(window, 'fetch').mockImplementation(async (url, opciones = {}) => {
-    const metodo = opciones.method || 'GET';
-    const ruta = String(url).replace(/^https?:\/\/[^/]+\/api/, '');
-    const respuesta = rutas[`${metodo} ${ruta}`];
-    if (!respuesta) {
-      return new Response(JSON.stringify({ mensaje: `Sin mock para ${metodo} ${ruta}` }), { status: 404 });
-    }
-    const { estado = 200, cuerpo } = typeof respuesta === 'function' ? respuesta(opciones) : respuesta;
-    return new Response(cuerpo === undefined ? null : JSON.stringify(cuerpo), { status: estado });
+export function simularApi(rutas, { sinConexion = false } = {}) {
+  const original = api.defaults.adapter;
+  const espia = vi.fn(async (config) => {
+    if (sinConexion) throw new AxiosError('Network Error', 'ERR_NETWORK', config);
+    const clave = `${config.method.toUpperCase()} ${config.url}`;
+    const definida = rutas[clave];
+    const { estado = 200, cuerpo } = !definida
+      ? { estado: 404, cuerpo: { mensaje: `Sin mock para ${clave}` } }
+      : typeof definida === 'function' ? definida(config) : definida;
+    const respuesta = { data: cuerpo ?? '', status: estado, statusText: String(estado), headers: {}, config, request: {} };
+    if (estado >= 200 && estado < 300) return respuesta;
+    throw new AxiosError(`Request failed with status code ${estado}`, 'ERR_BAD_RESPONSE', config, {}, respuesta);
   });
+  api.defaults.adapter = espia;
+  onTestFinished(() => { api.defaults.adapter = original; });
+  return espia;
 }
+
+// Ayudas para revisar las llamadas que recibió el espía
+export const urlDe = (llamada) => llamada[0].baseURL + llamada[0].url;
+export const metodoDe = (llamada) => llamada[0].method.toUpperCase();
 
 // Crea un token JWT de prueba (sin firma real) con la expiración indicada
 export function tokenDePrueba({ correo = 'cliente@gmail.com', roles = ['ROLE_CLIENTE'], segundos = 3600 } = {}) {
