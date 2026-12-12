@@ -5,7 +5,7 @@ import useApi from '../../hooks/useApi';
 import { usuariosApi } from '../../api/servicios';
 import { useSesion } from '../../context/SesionContext';
 
-// LEER: GET /api/usuarios · ELIMINAR: DELETE /api/usuarios/{id} (solo ADMIN)
+// LEER: GET /api/v1/usuarios · ELIMINAR: DELETE /api/v1/usuarios/{id} (solo ADMIN)
 export default function UsuariosAdmin() {
   const { usuario: actual } = useSesion();
   const { datos, cargando, error, recargar } = useApi(() => usuariosApi.listar(), []);
@@ -40,7 +40,7 @@ export default function UsuariosAdmin() {
                     <td>{u.nombre} {u.apellidos}</td>
                     <td>{u.rut}</td>
                     <td>{u.correo}</td>
-                    <td><span className={`badge ${u.rol === 'admin' ? 'bg-dark' : 'bg-secondary'}`}>{u.rol === 'admin' ? 'Administrador' : 'Cliente'}</span></td>
+                    <td><span className={`badge ${u.rol === 'admin' ? 'bg-dark' : u.rol === 'vendedor' ? 'bg-info text-dark' : 'bg-secondary'}`}>{{ admin: 'Administrador', vendedor: 'Vendedor', cliente: 'Cliente' }[u.rol] || u.rol}</span></td>
                     <td className="text-nowrap">
                       <Link to={`/admin/usuarios/${u.id}/historial`} className="btn btn-sm btn-outline-secondary me-1">Historial</Link>
                       <Link to={`/admin/usuarios/${u.id}/editar`} className="btn btn-sm btn-outline-primary me-1">Editar</Link>

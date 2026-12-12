@@ -10,7 +10,7 @@ import { categoriasApi, productosApi } from '../../api/servicios';
 export default function Home() {
   const { agregar } = useCarrito();
   const [aviso, mostrarAviso] = useAviso();
-  // Datos desde la API REST: GET /api/categorias y GET /api/productos/ofertas
+  // Datos desde la API REST: GET /api/v1/categorias y GET /api/v1/productos/ofertas
   const { datos: categorias, cargando: cargandoCategorias, error: errorCategorias } = useApi(() => categoriasApi.listar(), []);
   const { datos: ofertas, cargando: cargandoOfertas, error: errorOfertas } = useApi(() => productosApi.ofertas(), []);
   const destacados = (ofertas || []).slice(0, 4);

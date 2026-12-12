@@ -4,12 +4,12 @@ import CampoTexto from '../../components/CampoTexto';
 import EstadoCarga from '../../components/EstadoCarga';
 import useApi from '../../hooks/useApi';
 import { categoriasApi, productosApi } from '../../api/servicios';
-import { validarProducto } from '../../utils/validaciones';
+import { validarEnVivo, validarProducto } from '../../utils/validaciones';
 
 const VACIO = { codigo: '', nombre: '', descripcion: '', categoriaId: '', precio: '', precioOferta: '', stock: '', stockCritico: '5', imagen: '/img/cemento.jpg' };
 
 // Un mismo formulario sirve para CREAR (/nuevo) y EDITAR (/:id/editar).
-// CREAR: POST /api/productos · EDITAR: PUT /api/productos/{id}
+// CREAR: POST /api/v1/productos · EDITAR: PUT /api/v1/productos/{id}
 export default function ProductoForm() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -28,7 +28,12 @@ export default function ProductoForm() {
     }
   }, [existente]);
 
-  const cambiar = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  // Validación en tiempo real del campo que se está escribiendo
+  const cambiar = (e) => {
+    const nuevoForm = { ...form, [e.target.name]: e.target.value };
+    setForm(nuevoForm);
+    setErrores((anteriores) => validarEnVivo(validarProducto, nuevoForm, e.target.name, anteriores));
+  };
 
   const guardar = async (e) => {
     e.preventDefault();
@@ -71,15 +76,15 @@ export default function ProductoForm() {
       <h1 className="h4 fw-bold mb-3">{existente ? `Editar producto: ${existente.nombre}` : 'Nuevo producto'}</h1>
       <form onSubmit={guardar} noValidate>
         <div className="row">
-          <div className="col-md-4"><CampoTexto id="codigo" etiqueta="Código" requerido valor={form.codigo} onChange={cambiar} error={errores.codigo} /></div>
-          <div className="col-md-8"><CampoTexto id="nombre" etiqueta="Nombre" requerido maxLength={100} valor={form.nombre} onChange={cambiar} error={errores.nombre} /></div>
-          <div className="col-12"><CampoTexto id="descripcion" etiqueta="Descripción" tipo="textarea" valor={form.descripcion} onChange={cambiar} /></div>
+          <div className="col-md-4"><CampoTexto id="codigo" etiqueta="Código" requerido autoComplete="off" placeholder="CEM-001" sugerencia="Mínimo 3 caracteres." valor={form.codigo} onChange={cambiar} error={errores.codigo} /></div>
+          <div className="col-md-8"><CampoTexto id="nombre" etiqueta="Nombre" requerido maxLength={100} autoComplete="off" valor={form.nombre} onChange={cambiar} error={errores.nombre} /></div>
+          <div className="col-12"><CampoTexto id="descripcion" etiqueta="Descripción (opcional)" tipo="textarea" maxLength={500} valor={form.descripcion} onChange={cambiar} error={errores.descripcion} sugerencia={`${(form.descripcion || '').length}/500 caracteres`} /></div>
           <div className="col-md-6"><CampoTexto id="categoriaId" etiqueta="Categoría" tipo="select" requerido opciones={categorias} valor={form.categoriaId} onChange={cambiar} error={errores.categoriaId} /></div>
-          <div className="col-md-6"><CampoTexto id="imagen" etiqueta="Ruta de la imagen" valor={form.imagen} onChange={cambiar} /></div>
-          <div className="col-md-3"><CampoTexto id="precio" etiqueta="Precio" tipo="number" requerido valor={form.precio} onChange={cambiar} error={errores.precio} /></div>
+          <div className="col-md-6"><CampoTexto id="imagen" etiqueta="Ruta de la imagen (opcional)" autoComplete="off" valor={form.imagen} onChange={cambiar} /></div>
+          <div className="col-md-3"><CampoTexto id="precio" etiqueta="Precio" tipo="number" requerido sugerencia="0 = producto gratis." valor={form.precio} onChange={cambiar} error={errores.precio} /></div>
           <div className="col-md-3"><CampoTexto id="precioOferta" etiqueta="Precio oferta" tipo="number" valor={form.precioOferta} onChange={cambiar} error={errores.precioOferta} /></div>
-          <div className="col-md-3"><CampoTexto id="stock" etiqueta="Stock" tipo="number" requerido valor={form.stock} onChange={cambiar} error={errores.stock} /></div>
-          <div className="col-md-3"><CampoTexto id="stockCritico" etiqueta="Stock crítico" tipo="number" requerido valor={form.stockCritico} onChange={cambiar} error={errores.stockCritico} /></div>
+          <div className="col-md-3"><CampoTexto id="stock" etiqueta="Stock" tipo="number" requerido sugerencia="Solo enteros." valor={form.stock} onChange={cambiar} error={errores.stock} /></div>
+          <div className="col-md-3"><CampoTexto id="stockCritico" etiqueta="Stock crítico (opcional)" tipo="number" sugerencia="Avisa cuando el stock llegue a este número." valor={form.stockCritico} onChange={cambiar} error={errores.stockCritico} /></div>
         </div>
         {mensaje && <div className="alert alert-danger" role="alert">{mensaje}</div>}
         <div className="d-flex gap-2">

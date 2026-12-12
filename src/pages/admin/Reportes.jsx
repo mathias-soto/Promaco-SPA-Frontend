@@ -3,7 +3,7 @@ import useApi from '../../hooks/useApi';
 import { productosApi, reportesApi } from '../../api/servicios';
 import { formatearPrecio } from '../../utils/formato';
 
-// GET /api/reportes/ventas: el backend suma las órdenes pagadas
+// GET /api/v1/reportes/ventas: el backend suma las órdenes pagadas
 export default function Reportes() {
   const { datos, cargando, error } = useApi(() => Promise.all([reportesApi.ventas(), productosApi.criticos()]), []);
   if (cargando || error) return <EstadoCarga cargando={cargando} error={error} />;

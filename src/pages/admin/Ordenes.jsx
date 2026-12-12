@@ -5,7 +5,7 @@ import { ordenesApi } from '../../api/servicios';
 import { formatearFecha, formatearPrecio } from '../../utils/formato';
 
 export default function Ordenes() {
-  // GET /api/ordenes (el backend ya las entrega de la más nueva a la más antigua)
+  // GET /api/v1/ordenes (el backend ya las entrega de la más nueva a la más antigua)
   const { datos, cargando, error } = useApi(() => ordenesApi.listar(), []);
   const ordenes = datos || [];
 

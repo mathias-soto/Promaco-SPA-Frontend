@@ -1,14 +1,15 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useSesion } from '../../context/SesionContext';
 
+// roles: quién ve cada opción. Al vendedor solo le aparecen Órdenes y Productos.
 const MENU = [
-  { ruta: '/admin', texto: 'Dashboard', icono: 'bi-speedometer2', exacto: true },
-  { ruta: '/admin/ordenes', texto: 'Órdenes', icono: 'bi-receipt' },
-  { ruta: '/admin/productos', texto: 'Productos', icono: 'bi-box-seam' },
-  { ruta: '/admin/categorias', texto: 'Categorías', icono: 'bi-tags' },
-  { ruta: '/admin/usuarios', texto: 'Usuarios', icono: 'bi-people' },
-  { ruta: '/admin/reportes', texto: 'Reportes', icono: 'bi-bar-chart' },
-  { ruta: '/admin/perfil', texto: 'Perfil', icono: 'bi-person-circle' },
+  { ruta: '/admin', texto: 'Dashboard', icono: 'bi-speedometer2', exacto: true, roles: ['admin'] },
+  { ruta: '/admin/ordenes', texto: 'Órdenes', icono: 'bi-receipt', roles: ['admin', 'vendedor'] },
+  { ruta: '/admin/productos', texto: 'Productos', icono: 'bi-box-seam', roles: ['admin', 'vendedor'] },
+  { ruta: '/admin/categorias', texto: 'Categorías', icono: 'bi-tags', roles: ['admin'] },
+  { ruta: '/admin/usuarios', texto: 'Usuarios', icono: 'bi-people', roles: ['admin'] },
+  { ruta: '/admin/reportes', texto: 'Reportes', icono: 'bi-bar-chart', roles: ['admin'] },
+  { ruta: '/admin/perfil', texto: 'Perfil', icono: 'bi-person-circle', roles: ['admin'] },
 ];
 
 // Estructura del panel de administración: barra lateral con el
@@ -27,7 +28,7 @@ export default function LayoutAdmin() {
       <nav className="navbar navbar-dark bg-dark px-3">
         <Link className="navbar-brand navbar-brand-logo d-flex align-items-center gap-2" to="/admin">
           <img src="/img/promaco_logo_fondo_blanco.png" alt="Logo Promaco SpA" />
-          <span className="fw-bold">Promaco Admin</span>
+          <span className="fw-bold">{usuario?.rol === 'vendedor' ? 'Promaco Ventas' : 'Promaco Admin'}</span>
         </Link>
         <span className="text-light small">{usuario?.nombre} {usuario?.apellidos}</span>
       </nav>
@@ -35,7 +36,7 @@ export default function LayoutAdmin() {
         <div className="row h-100">
           <aside className="col-md-3 col-lg-2 admin-sidebar p-3">
             <ul className="nav nav-pills flex-md-column gap-1">
-              {MENU.map((item) => (
+              {MENU.filter((item) => item.roles.includes(usuario?.rol)).map((item) => (
                 <li className="nav-item" key={item.ruta}>
                   <NavLink to={item.ruta} end={item.exacto} className="nav-link">
                     <i className={`bi ${item.icono} me-2`}></i>

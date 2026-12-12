@@ -8,12 +8,12 @@ import { useSesion } from '../../context/SesionContext';
 import { ordenesApi } from '../../api/servicios';
 import { guardarUltimaOrden } from '../../data/db';
 import { REGIONES } from '../../data/datosIniciales';
-import { validarCheckout } from '../../utils/validaciones';
+import { validarCheckout, validarEnVivo } from '../../utils/validaciones';
 import { formatearPrecio } from '../../utils/formato';
 
 // Paso de pago: datos del cliente y dirección de entrega.
 // Solo se entra con sesión iniciada (RutaPrivada); el formulario parte con sus datos.
-// Al pagar se llama a POST /api/ordenes con el token JWT.
+// Al pagar se llama a POST /api/v1/ordenes con el token JWT.
 export default function Checkout() {
   const { items, totales, vaciar } = useCarrito();
   const { usuario } = useSesion();
@@ -45,7 +45,10 @@ export default function Checkout() {
   const cambiar = (e) => {
     const { name, value } = e.target;
     // Si cambia la región, se limpia la comuna
-    setForm((anterior) => ({ ...anterior, [name]: value, ...(name === 'region' ? { comuna: '' } : {}) }));
+    const nuevoForm = { ...form, [name]: value, ...(name === 'region' ? { comuna: '' } : {}) };
+    setForm(nuevoForm);
+    // Validación en tiempo real del campo que se está escribiendo
+    setErrores((anteriores) => validarEnVivo(validarCheckout, nuevoForm, name, anteriores));
   };
 
   const pagar = async (e) => {
@@ -96,17 +99,17 @@ export default function Checkout() {
         <form onSubmit={pagar} noValidate className="mt-4">
           <h2 className="h5 fw-bold">Información del cliente</h2>
           <div className="row">
-            <div className="col-md-6"><CampoTexto id="nombre" etiqueta="Nombre" requerido valor={form.nombre} onChange={cambiar} error={errores.nombre} /></div>
-            <div className="col-md-6"><CampoTexto id="apellidos" etiqueta="Apellidos" requerido valor={form.apellidos} onChange={cambiar} error={errores.apellidos} /></div>
-            <div className="col-md-6"><CampoTexto id="correo" etiqueta="Correo" requerido valor={form.correo} onChange={cambiar} error={errores.correo} /></div>
+            <div className="col-md-6"><CampoTexto id="nombre" etiqueta="Nombre" requerido maxLength={50} autoComplete="given-name" valor={form.nombre} onChange={cambiar} error={errores.nombre} /></div>
+            <div className="col-md-6"><CampoTexto id="apellidos" etiqueta="Apellidos" requerido maxLength={100} autoComplete="family-name" valor={form.apellidos} onChange={cambiar} error={errores.apellidos} /></div>
+            <div className="col-md-6"><CampoTexto id="correo" etiqueta="Correo" tipo="email" requerido maxLength={100} autoComplete="email" valor={form.correo} onChange={cambiar} error={errores.correo} /></div>
           </div>
 
           <h2 className="h5 fw-bold mt-2">Dirección de entrega</h2>
           <div className="row">
-            <div className="col-md-6"><CampoTexto id="calle" etiqueta="Calle" requerido valor={form.calle} onChange={cambiar} error={errores.calle} /></div>
-            <div className="col-md-6"><CampoTexto id="departamento" etiqueta="Departamento (opcional)" placeholder="Ej: 603" valor={form.departamento} onChange={cambiar} /></div>
-            <div className="col-md-6"><CampoTexto id="region" etiqueta="Región" tipo="select" requerido opciones={regiones} valor={form.region} onChange={cambiar} error={errores.region} /></div>
-            <div className="col-md-6"><CampoTexto id="comuna" etiqueta="Comuna" tipo="select" requerido opciones={comunas} valor={form.comuna} onChange={cambiar} error={errores.comuna} deshabilitado={!form.region} /></div>
+            <div className="col-md-6"><CampoTexto id="calle" etiqueta="Calle" requerido maxLength={300} autoComplete="address-line1" valor={form.calle} onChange={cambiar} error={errores.calle} /></div>
+            <div className="col-md-6"><CampoTexto id="departamento" etiqueta="Departamento (opcional)" placeholder="Ej: 603" autoComplete="address-line2" valor={form.departamento} onChange={cambiar} /></div>
+            <div className="col-md-6"><CampoTexto id="region" etiqueta="Región" tipo="select" requerido autoComplete="address-level1" opciones={regiones} valor={form.region} onChange={cambiar} error={errores.region} /></div>
+            <div className="col-md-6"><CampoTexto id="comuna" etiqueta="Comuna" tipo="select" requerido autoComplete="address-level2" opciones={comunas} valor={form.comuna} onChange={cambiar} error={errores.comuna} deshabilitado={!form.region} /></div>
             <div className="col-12"><CampoTexto id="indicaciones" etiqueta="Indicaciones para la entrega (opcional)" tipo="textarea" placeholder="Ej: entre calles, color del edificio, no tiene timbre." valor={form.indicaciones} onChange={cambiar} /></div>
           </div>
 

@@ -26,7 +26,7 @@ export default function Productos() {
     setTexto(params.get('q') || '');
   }, [params]);
 
-  // La lista llega UNA vez desde la API (GET /api/productos);
+  // La lista llega UNA vez desde la API (GET /api/v1/productos);
   // los filtros se aplican en el navegador, sin volver a llamar al backend.
   const { datos: todos, cargando, error } = useApi(() => productosApi.listar(), []);
   const { datos: categorias } = useApi(() => categoriasApi.listar(), []);

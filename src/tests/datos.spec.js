@@ -5,7 +5,7 @@ import * as db from '../data/db';
 import { peticion, ErrorApi, EVENTO_SESION_EXPIRADA, API_URL } from '../api/cliente';
 import { productosApi, ordenesApi } from '../api/servicios';
 import { guardarSesion, obtenerToken, leerPayload, tokenVigente, borrarSesion } from '../api/sesion';
-import { correoValido, claveValida, rutValido, validarProducto, validarRegistro } from '../utils/validaciones';
+import { correoValido, claveValida, rutValido, calcularDv, validarProducto, validarRegistro, validarUsuario, validarLogin, validarEnVivo } from '../utils/validaciones';
 import { formatearPrecio } from '../utils/formato';
 import { simularApi, urlDe, tokenDePrueba, PRODUCTOS, CLIENTE } from './ayudantes';
 
@@ -92,7 +92,7 @@ describe('Sesión con JWT (api/sesion.js)', () => {
 });
 
 describe('Cliente HTTP de la API (axios con adapter simulado)', () => {
-  it('GET /api/productos devuelve la lista que responde el backend', async () => {
+  it('GET /api/v1/productos devuelve la lista que responde el backend', async () => {
     const espia = simularApi({ 'GET /productos': { cuerpo: PRODUCTOS } });
     const productos = await productosApi.listar();
     expect(productos.length).toBe(PRODUCTOS.length);
@@ -155,17 +155,39 @@ describe('Validaciones (migradas de la entrega 1)', () => {
   it('claveValida y rutValido respetan sus reglas', () => {
     expect(claveValida('1234')).toBe(true);
     expect(claveValida('123')).toBe(false);
-    expect(rutValido('19011022K')).toBe(true);
-    expect(rutValido('19.011.022-K')).toBe(false);
+    expect(rutValido('190110222')).toBe(true);
+    expect(rutValido('19.011.022-2')).toBe(false);
+  });
+
+  it('rutValido revisa el dígito verificador (módulo 11)', () => {
+    expect(calcularDv('19011022')).toBe('2');
+    expect(rutValido('190110221')).toBe(false); // dígito incorrecto
+    expect(rutValido('12345')).toBe(false); // muy corto
+    expect(rutValido('182223336')).toBe(true);
+  });
+
+  it('validarUsuario acepta el rol vendedor y exige dirección de máximo 300 caracteres', () => {
+    const base = { nombre: 'Valentina', apellidos: 'Rojas', rut: '182223336', correo: 'vendedor@duoc.cl', clave: 'vende123', rol: 'vendedor', direccion: 'Irarrázaval 2100' };
+    expect(validarUsuario(base)).toEqual({});
+    expect(validarUsuario({ ...base, rol: 'otro' }).rol).toBeTruthy();
+    expect(validarUsuario({ ...base, direccion: 'x'.repeat(301) }).direccion).toBe('Máximo 300 caracteres.');
+    expect(validarUsuario({ ...base, fechaNacimiento: '2999-01-01' }).fechaNacimiento).toBeTruthy();
+  });
+
+  it('validarEnVivo actualiza solo el campo que se está escribiendo', () => {
+    const form = { correo: 'ana@hotmail.com', clave: '' };
+    const errores = validarEnVivo(validarLogin, form, 'correo', {});
+    expect(Object.keys(errores)).toEqual(['correo']); // la clave aún no se valida
+    expect(validarEnVivo(validarLogin, { ...form, correo: 'ana@gmail.com' }, 'correo', errores)).toEqual({});
   });
 
   it('validarProducto detecta oferta mayor al precio', () => {
-    const errores = validarProducto({ codigo: 'X', nombre: 'X', categoriaId: '1', precio: '1000', precioOferta: '1500', stock: '5', stockCritico: '1' });
+    const errores = validarProducto({ codigo: 'CEM-001', nombre: 'X', categoriaId: '1', precio: '1000', precioOferta: '1500', stock: '5', stockCritico: '1' });
     expect(Object.keys(errores)).toEqual(['precioOferta']);
   });
 
   it('validarRegistro detecta contraseñas que no coinciden', () => {
-    const errores = validarRegistro({ nombre: 'Ana', apellidos: 'Pérez', rut: '19011022K', correo: 'ana@gmail.com', clave: 'abcd', confirmarClave: 'abce' });
+    const errores = validarRegistro({ nombre: 'Ana', apellidos: 'Pérez', rut: '190110222', correo: 'ana@gmail.com', clave: 'abcd', confirmarClave: 'abce' });
     expect(errores).toEqual({ confirmarClave: 'Las contraseñas no coinciden.' });
   });
 

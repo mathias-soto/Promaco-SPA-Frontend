@@ -18,7 +18,7 @@ export default function DetalleProducto() {
   const [aviso, mostrarAviso] = useAviso();
   const [cantidad, setCantidad] = useState(1);
 
-  // GET /api/productos/{id}. Si cambia el id en la URL, se vuelve a pedir.
+  // GET /api/v1/productos/{id}. Si cambia el id en la URL, se vuelve a pedir.
   const { datos: producto, cargando, error } = useApi(() => productosApi.obtener(id), [id]);
   const categoriaId = producto?.categoriaId;
   const { datos: categoria } = useApi(() => (categoriaId ? categoriasApi.obtener(categoriaId) : Promise.resolve(null)), [categoriaId]);

@@ -15,7 +15,7 @@ const MODULOS = [
 ];
 
 // Rutas protegidas del backend (requieren token con rol ADMIN):
-// GET /api/reportes/ventas, GET /api/usuarios, GET /api/productos/criticos
+// GET /api/v1/reportes/ventas, GET /api/v1/usuarios, GET /api/v1/productos/criticos
 export default function Dashboard() {
   const { datos, cargando, error } = useApi(
     () => Promise.all([productosApi.listar(), usuariosApi.listar(), reportesApi.ventas(), productosApi.criticos()]), []);

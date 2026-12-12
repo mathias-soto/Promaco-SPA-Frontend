@@ -4,10 +4,10 @@
 // navegación, el checkout y el panel admin lo sepan.
 //
 // Flujo:
-//  1. Login → POST /api/auth/login → el backend devuelve { token, usuario }.
+//  1. Login → POST /api/v1/auth/login → el backend devuelve { token, usuario }.
 //  2. Se guardan en sessionStorage (api/sesion.js) → la sesión sobrevive a F5
 //     y se borra al cerrar la pestaña.
-//  3. Al recargar la página, se pide un token nuevo (POST /api/auth/renovar):
+//  3. Al recargar la página, se pide un token nuevo (POST /api/v1/auth/renovar):
 //     así se comprueba que el token sigue siendo válido y se renueva.
 //  4. Antes de que expire, se renueva solo.
 //  5. Si el backend responde 401, se cierra la sesión.
@@ -96,10 +96,13 @@ export function SesionProvider({ children }) {
     setUsuario(usuarioActualizado);
   };
 
+  // Roles del sistema: admin (acceso total), vendedor (ve productos y órdenes) y cliente (solo tienda)
   const esAdmin = usuario?.rol === 'admin';
+  const esVendedor = usuario?.rol === 'vendedor';
+  const puedeEntrarAlPanel = esAdmin || esVendedor;
 
   return (
-    <SesionContext.Provider value={{ usuario, esAdmin, iniciarSesion, registrar, cerrarSesion, refrescar }}>
+    <SesionContext.Provider value={{ usuario, esAdmin, esVendedor, puedeEntrarAlPanel, iniciarSesion, registrar, cerrarSesion, refrescar }}>
       {children}
     </SesionContext.Provider>
   );

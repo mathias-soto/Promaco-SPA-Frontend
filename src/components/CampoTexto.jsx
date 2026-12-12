@@ -2,6 +2,8 @@
 // Recibe por props la etiqueta, el valor, la función onChange y,
 // si existe, el mensaje de error. El error SOLO se muestra cuando
 // la prop "error" trae texto (renderizado condicional).
+// Elementos de usabilidad: etiqueta asociada (htmlFor), autocompletar
+// del navegador (autoComplete), sugerencia bajo el campo y placeholder.
 export default function CampoTexto({
   id,
   etiqueta,
@@ -15,6 +17,8 @@ export default function CampoTexto({
   maxLength,
   deshabilitado = false,
   filas = 3,
+  autoComplete,
+  sugerencia = '',
 }) {
   const clases = `form-control ${error ? 'is-invalid' : ''}`;
   const props = {
@@ -25,7 +29,9 @@ export default function CampoTexto({
     placeholder,
     maxLength,
     disabled: deshabilitado,
+    autoComplete,
     'aria-invalid': error ? 'true' : 'false',
+    'aria-describedby': sugerencia ? `ayuda-${id}` : undefined,
   };
 
   let control;
@@ -52,10 +58,12 @@ export default function CampoTexto({
         {etiqueta} {requerido && <span className="text-danger">*</span>}
       </label>
       {control}
-      {error && (
+      {error ? (
         <div className="invalid-feedback d-block" role="alert" data-testid={`error-${id}`}>
           {error}
         </div>
+      ) : (
+        sugerencia && <div id={`ayuda-${id}`} className="form-text">{sugerencia}</div>
       )}
     </div>
   );

@@ -95,4 +95,5 @@ export const PRODUCTOS = [
 ];
 
 export const ADMIN = { id: 1, nombre: 'Mathias', apellidos: 'Soto', correo: 'mathias@duoc.cl', rol: 'admin' };
+export const VENDEDOR = { id: 5, nombre: 'Valentina', apellidos: 'Rojas', correo: 'vendedor@duoc.cl', rol: 'vendedor' };
 export const CLIENTE = { id: 4, nombre: 'Pedro', apellidos: 'Constructor', correo: 'cliente@gmail.com', rol: 'cliente', region: 'Región Metropolitana de Santiago', comuna: 'Cerrillos', direccion: 'Los Crisantemos 603' };

@@ -14,7 +14,7 @@ export default function Categorias() {
   const { agregar } = useCarrito();
   const [aviso, mostrarAviso] = useAviso();
 
-  // GET /api/categorias y, si hay una elegida, GET /api/productos?categoriaId={id}
+  // GET /api/v1/categorias y, si hay una elegida, GET /api/v1/productos?categoriaId={id}
   const { datos: categorias, cargando, error } = useApi(() => categoriasApi.listar(), []);
   const { datos: productosCategoria, cargando: cargandoProductos } = useApi(
     () => (id ? productosApi.listar(id) : Promise.resolve([])), [id]);

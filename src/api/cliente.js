@@ -12,7 +12,7 @@ import axios from 'axios';
 import { borrarSesion, obtenerToken } from './sesion';
 
 // La URL se puede cambiar en el archivo .env (VITE_API_URL)
-export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
+export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1/v1';
 
 export const EVENTO_SESION_EXPIRADA = 'promaco:sesion-expirada';
 

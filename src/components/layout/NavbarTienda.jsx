@@ -10,7 +10,7 @@ import { formatearPrecio } from '../../utils/formato';
 // gracias a las clases navbar-expand-lg de Bootstrap.
 export default function NavbarTienda() {
   const { totales } = useCarrito();
-  const { usuario, esAdmin, cerrarSesion } = useSesion();
+  const { usuario, esAdmin, puedeEntrarAlPanel, cerrarSesion } = useSesion();
   const [busqueda, setBusqueda] = useState('');
   const navigate = useNavigate();
   const { datos: categorias } = useApi(() => categoriasApi.listar(), []);
@@ -60,7 +60,7 @@ export default function NavbarTienda() {
                   </Link>
                   {usuario ? (
                     <>
-                      {esAdmin && <Link to="/admin" className="btn btn-warning btn-sm">Panel admin</Link>}
+                      {puedeEntrarAlPanel && <Link to={esAdmin ? '/admin' : '/admin/ordenes'} className="btn btn-warning btn-sm">{esAdmin ? 'Panel admin' : 'Panel ventas'}</Link>}
                       <span className="text-light small">Hola, {usuario.nombre}</span>
                       <button className="btn btn-outline-danger btn-sm" onClick={salir}>Cerrar sesión</button>
                     </>

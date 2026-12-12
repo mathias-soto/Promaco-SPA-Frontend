@@ -3,7 +3,7 @@ import EstadoCarga from '../../components/EstadoCarga';
 import useApi from '../../hooks/useApi';
 import { productosApi } from '../../api/servicios';
 
-// GET /api/productos/criticos (solo ADMIN): el backend filtra stock <= stock crítico
+// GET /api/v1/productos/criticos (solo ADMIN): el backend filtra stock <= stock crítico
 export default function ProductosCriticos() {
   const { datos, cargando, error } = useApi(() => productosApi.criticos(), []);
   const criticos = datos || [];

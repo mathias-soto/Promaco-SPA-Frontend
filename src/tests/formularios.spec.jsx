@@ -12,7 +12,9 @@ import RutaAdmin from '../components/layout/RutaAdmin';
 import RutaPrivada from '../components/layout/RutaPrivada';
 import { SesionProvider } from '../context/SesionContext';
 import { CarritoProvider } from '../context/CarritoContext';
-import { renderConApp, simularApi, urlDe, metodoDe, tokenDePrueba, CATEGORIAS, PRODUCTOS, ADMIN, CLIENTE } from './ayudantes';
+import { renderConApp, simularApi, urlDe, metodoDe, tokenDePrueba, CATEGORIAS, PRODUCTOS, ADMIN, CLIENTE, VENDEDOR } from './ayudantes';
+import LayoutAdmin from '../components/layout/LayoutAdmin';
+import Registro from '../pages/tienda/Registro';
 import { agregarAlCarrito, ultimaOrden } from '../data/db';
 import { guardarSesion } from '../api/sesion';
 
@@ -106,6 +108,20 @@ describe('Restricciones de acceso por rol (frontend)', () => {
     expect(screen.getByRole('heading', { name: 'Contenido protegido' })).toBeTruthy();
   });
 
+  it('un vendedor entra al panel, pero no a una ruta solo de admin', () => {
+    simularApi({ 'POST /auth/renovar': { cuerpo: { token: tokenDePrueba(), usuario: VENDEDOR } } });
+    guardarSesion({ token: tokenDePrueba(), usuario: VENDEDOR });
+    renderRutaProtegida((hijo) => <RutaAdmin>{hijo}</RutaAdmin>);
+    expect(screen.getByRole('heading', { name: 'Contenido protegido' })).toBeTruthy();
+  });
+
+  it('a un vendedor se le niega una ruta con roles={["admin"]}', () => {
+    simularApi({ 'POST /auth/renovar': { cuerpo: { token: tokenDePrueba(), usuario: VENDEDOR } } });
+    guardarSesion({ token: tokenDePrueba(), usuario: VENDEDOR });
+    renderRutaProtegida((hijo) => <RutaAdmin roles={['admin']}>{hijo}</RutaAdmin>);
+    expect(screen.getByRole('heading', { name: 'Tienda' })).toBeTruthy();
+  });
+
   it('con el token expirado, la sesión no se restaura y pide login', () => {
     guardarSesion({ token: tokenDePrueba({ segundos: -60 }), usuario: ADMIN });
     renderRutaProtegida((hijo) => <RutaAdmin>{hijo}</RutaAdmin>);
@@ -135,7 +151,7 @@ describe('Integración con la API: catálogo', () => {
     espia = simularApi({ 'GET /productos': { cuerpo: PRODUCTOS }, 'GET /categorias': { cuerpo: CATEGORIAS } });
   });
 
-  it('muestra los productos que entrega GET /api/productos', async () => {
+  it('muestra los productos que entrega GET /api/v1/productos', async () => {
     renderConApp(<Productos />);
     expect((await screen.findAllByTestId('producto-card')).length).toBe(PRODUCTOS.length);
   });
@@ -162,7 +178,7 @@ describe('Integración con la API: catálogo', () => {
 });
 
 describe('Integración con la API: panel admin y checkout', () => {
-  it('eliminar un producto pide confirmación y llama a DELETE /api/productos/{id}', async () => {
+  it('eliminar un producto pide confirmación y llama a DELETE /api/v1/productos/{id}', async () => {
     let lista = [...PRODUCTOS];
     const espia = simularApi({
       'GET /productos': () => ({ cuerpo: lista }),
@@ -173,6 +189,7 @@ describe('Integración con la API: panel admin y checkout', () => {
       },
     });
     const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true); // mock: el usuario acepta
+    guardarSesion({ token: tokenDePrueba(), usuario: ADMIN }); // solo el admin ve Editar/Eliminar
     renderConApp(<ProductosAdmin />);
 
     const fila = (await screen.findByText('Gravilla Saco 25kg')).closest('tr');
@@ -187,6 +204,7 @@ describe('Integración con la API: panel admin y checkout', () => {
   it('si el usuario cancela la confirmación, NO se llama al backend', async () => {
     const espia = simularApi({ 'GET /productos': { cuerpo: PRODUCTOS }, 'GET /categorias': { cuerpo: CATEGORIAS } });
     vi.spyOn(window, 'confirm').mockReturnValue(false); // mock: el usuario cancela
+    guardarSesion({ token: tokenDePrueba(), usuario: ADMIN });
     renderConApp(<ProductosAdmin />);
 
     const fila = (await screen.findByText('Gravilla Saco 25kg')).closest('tr');
@@ -196,7 +214,7 @@ describe('Integración con la API: panel admin y checkout', () => {
     expect(espia.mock.calls.some((c) => metodoDe(c) === 'DELETE')).toBe(false);
   });
 
-  it('el checkout envía la compra a POST /api/ordenes y va a "compra con error" si el backend la rechaza por stock', async () => {
+  it('el checkout envía la compra a POST /api/v1/ordenes y va a "compra con error" si el backend la rechaza por stock', async () => {
     guardarSesion({ token: tokenDePrueba(), usuario: CLIENTE });
     simularApi({
       'POST /auth/renovar': { cuerpo: { token: tokenDePrueba(), usuario: CLIENTE } },
@@ -212,5 +230,43 @@ describe('Integración con la API: panel admin y checkout', () => {
 
     expect(await screen.findByRole('heading', { name: 'Compra con error' })).toBeTruthy();
     expect(ultimaOrden().motivo).toContain('Stock insuficiente');
+  });
+});
+
+describe('Rol vendedor y validación en tiempo real', () => {
+  it('el menú del vendedor solo muestra Órdenes y Productos', () => {
+    simularApi({ 'POST /auth/renovar': { cuerpo: { token: tokenDePrueba(), usuario: VENDEDOR } } });
+    guardarSesion({ token: tokenDePrueba(), usuario: VENDEDOR });
+    renderConApp(<LayoutAdmin />, { ruta: '/admin/ordenes' });
+    expect(screen.getByRole('link', { name: /Órdenes/ })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Productos/ })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /Usuarios/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Reportes/ })).toBeNull();
+  });
+
+  it('el vendedor ve la lista de productos sin botones de editar ni eliminar', async () => {
+    simularApi({ 'GET /productos': { cuerpo: PRODUCTOS }, 'GET /categorias': { cuerpo: CATEGORIAS } });
+    guardarSesion({ token: tokenDePrueba(), usuario: VENDEDOR });
+    renderConApp(<ProductosAdmin />);
+    await screen.findByText('Gravilla Saco 25kg');
+    expect(screen.queryByRole('button', { name: 'Eliminar' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Nuevo producto' })).toBeNull();
+    expect(screen.getAllByRole('link', { name: 'Ver detalle' }).length).toBe(PRODUCTOS.length);
+  });
+
+  it('el registro valida el RUN mientras se escribe (sin enviar el formulario)', () => {
+    renderConApp(<Registro />);
+    const run = screen.getByLabelText(/RUN/);
+    fireEvent.change(run, { target: { value: '190110221' } });
+    expect(screen.getByTestId('error-rut').textContent).toContain('dígito verificador');
+    fireEvent.change(run, { target: { value: '190110222' } });
+    expect(screen.queryByTestId('error-rut')).toBeNull();
+  });
+
+  it('los campos usan autocompletar del navegador y muestran sugerencias', () => {
+    renderConApp(<Registro />);
+    const correo = screen.getByLabelText(/Correo/);
+    expect(correo.getAttribute('autocomplete')).toBe('email');
+    expect(screen.getByText('Solo @duoc.cl, @profesor.duoc.cl o @gmail.com.')).toBeTruthy();
   });
 });

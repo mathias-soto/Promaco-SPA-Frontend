@@ -4,7 +4,7 @@ import { ultimaOrden } from '../../data/db';
 
 // Una sola vista para los dos resultados del pago.
 // La prop "exito" decide qué mensaje, color y botones mostrar.
-// La orden es la que devolvió el backend al pagar (POST /api/ordenes).
+// La orden es la que devolvió el backend al pagar (POST /api/v1/ordenes).
 export default function ResultadoCompra({ exito }) {
   const orden = ultimaOrden();
 

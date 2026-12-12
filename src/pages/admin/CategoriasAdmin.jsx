@@ -4,7 +4,7 @@ import EstadoCarga from '../../components/EstadoCarga';
 import useApi from '../../hooks/useApi';
 import { categoriasApi, productosApi } from '../../api/servicios';
 
-// LEER: GET /api/categorias · ELIMINAR: DELETE /api/categorias/{id} (solo ADMIN)
+// LEER: GET /api/v1/categorias · ELIMINAR: DELETE /api/v1/categorias/{id} (solo ADMIN)
 export default function CategoriasAdmin() {
   const { datos, cargando, error, recargar } = useApi(
     () => Promise.all([categoriasApi.listar(), productosApi.listar()]), []);

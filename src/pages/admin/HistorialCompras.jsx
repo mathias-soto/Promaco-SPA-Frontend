@@ -4,7 +4,7 @@ import useApi from '../../hooks/useApi';
 import { usuariosApi } from '../../api/servicios';
 import { formatearFecha, formatearPrecio } from '../../utils/formato';
 
-// GET /api/usuarios/{id} y GET /api/usuarios/{id}/ordenes (solo ADMIN)
+// GET /api/v1/usuarios/{id} y GET /api/v1/usuarios/{id}/ordenes (solo ADMIN)
 export default function HistorialCompras() {
   const { id } = useParams();
   const { datos, cargando, error } = useApi(() => Promise.all([usuariosApi.obtener(id), usuariosApi.historial(id)]), [id]);

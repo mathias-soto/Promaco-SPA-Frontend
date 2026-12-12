@@ -38,6 +38,8 @@ import Perfil from './pages/admin/Perfil';
 
 // Mapa de rutas: reemplaza los múltiples archivos .html de la entrega 1.
 // React Router cambia de vista sin recargar la página (SPA).
+const SOLO_ADMIN = ['admin'];
+
 export default function App() {
   return (
     <Routes>
@@ -61,23 +63,24 @@ export default function App() {
         <Route path="*" element={<NoEncontrado />} />
       </Route>
 
+      {/* Panel: entran admin y vendedor. El vendedor solo ve órdenes y productos (solo lectura). */}
       <Route path="/admin" element={<RutaAdmin><LayoutAdmin /></RutaAdmin>}>
-        <Route index element={<Dashboard />} />
+        <Route index element={<RutaAdmin roles={SOLO_ADMIN} sinPermiso="/admin/ordenes"><Dashboard /></RutaAdmin>} />
         <Route path="ordenes" element={<Ordenes />} />
         <Route path="ordenes/:id" element={<Boleta />} />
         <Route path="productos" element={<ProductosAdmin />} />
-        <Route path="productos/nuevo" element={<ProductoForm />} />
-        <Route path="productos/criticos" element={<ProductosCriticos />} />
-        <Route path="productos/:id/editar" element={<ProductoForm />} />
-        <Route path="categorias" element={<CategoriasAdmin />} />
-        <Route path="categorias/nueva" element={<CategoriaForm />} />
-        <Route path="categorias/:id/editar" element={<CategoriaForm />} />
-        <Route path="usuarios" element={<UsuariosAdmin />} />
-        <Route path="usuarios/nuevo" element={<UsuarioForm />} />
-        <Route path="usuarios/:id/editar" element={<UsuarioForm />} />
-        <Route path="usuarios/:id/historial" element={<HistorialCompras />} />
-        <Route path="reportes" element={<Reportes />} />
-        <Route path="perfil" element={<Perfil />} />
+        <Route path="productos/nuevo" element={<RutaAdmin roles={SOLO_ADMIN} sinPermiso="/admin/ordenes"><ProductoForm /></RutaAdmin>} />
+        <Route path="productos/criticos" element={<RutaAdmin roles={SOLO_ADMIN} sinPermiso="/admin/ordenes"><ProductosCriticos /></RutaAdmin>} />
+        <Route path="productos/:id/editar" element={<RutaAdmin roles={SOLO_ADMIN} sinPermiso="/admin/ordenes"><ProductoForm /></RutaAdmin>} />
+        <Route path="categorias" element={<RutaAdmin roles={SOLO_ADMIN} sinPermiso="/admin/ordenes"><CategoriasAdmin /></RutaAdmin>} />
+        <Route path="categorias/nueva" element={<RutaAdmin roles={SOLO_ADMIN} sinPermiso="/admin/ordenes"><CategoriaForm /></RutaAdmin>} />
+        <Route path="categorias/:id/editar" element={<RutaAdmin roles={SOLO_ADMIN} sinPermiso="/admin/ordenes"><CategoriaForm /></RutaAdmin>} />
+        <Route path="usuarios" element={<RutaAdmin roles={SOLO_ADMIN} sinPermiso="/admin/ordenes"><UsuariosAdmin /></RutaAdmin>} />
+        <Route path="usuarios/nuevo" element={<RutaAdmin roles={SOLO_ADMIN} sinPermiso="/admin/ordenes"><UsuarioForm /></RutaAdmin>} />
+        <Route path="usuarios/:id/editar" element={<RutaAdmin roles={SOLO_ADMIN} sinPermiso="/admin/ordenes"><UsuarioForm /></RutaAdmin>} />
+        <Route path="usuarios/:id/historial" element={<RutaAdmin roles={SOLO_ADMIN} sinPermiso="/admin/ordenes"><HistorialCompras /></RutaAdmin>} />
+        <Route path="reportes" element={<RutaAdmin roles={SOLO_ADMIN} sinPermiso="/admin/ordenes"><Reportes /></RutaAdmin>} />
+        <Route path="perfil" element={<RutaAdmin roles={SOLO_ADMIN} sinPermiso="/admin/ordenes"><Perfil /></RutaAdmin>} />
       </Route>
     </Routes>
   );

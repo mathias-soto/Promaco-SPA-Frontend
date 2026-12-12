@@ -25,7 +25,7 @@ export default function Login() {
     setMensaje('');
   };
 
-  // async: espera la respuesta del backend (POST /api/auth/login)
+  // async: espera la respuesta del backend (POST /api/v1/auth/login)
   const enviar = async (e) => {
     e.preventDefault();
     const nuevosErrores = validarLogin(form);
@@ -39,7 +39,8 @@ export default function Login() {
       setMensaje(resultado.mensaje);
       return;
     }
-    const destino = ubicacion.state?.desde || (resultado.usuario.rol === 'admin' ? '/admin' : '/');
+    const inicioPorRol = { admin: '/admin', vendedor: '/admin/ordenes' };
+    const destino = ubicacion.state?.desde || inicioPorRol[resultado.usuario.rol] || '/';
     navigate(destino, { replace: true });
   };
 
@@ -54,8 +55,8 @@ export default function Login() {
           <div className="alert alert-info small">Inicia sesión para continuar.</div>
         )}
         <form onSubmit={enviar} noValidate data-testid="form-login">
-          <CampoTexto id="correo" etiqueta="Correo electrónico" placeholder="usuario@duoc.cl" valor={form.correo} onChange={cambiar} error={errores.correo} />
-          <CampoTexto id="clave" etiqueta="Contraseña" tipo="password" valor={form.clave} onChange={cambiar} error={errores.clave} />
+          <CampoTexto id="correo" etiqueta="Correo electrónico" tipo="email" requerido maxLength={100} placeholder="usuario@duoc.cl" autoComplete="username" valor={form.correo} onChange={cambiar} error={errores.correo} />
+          <CampoTexto id="clave" etiqueta="Contraseña" tipo="password" requerido maxLength={10} autoComplete="current-password" valor={form.clave} onChange={cambiar} error={errores.clave} />
           <button type="submit" className="btn btn-dark w-100 fw-bold" disabled={enviando}>{enviando ? 'Ingresando...' : 'Ingresar'}</button>
           {mensaje && <div className="alert alert-danger small mt-3 mb-0" role="alert">{mensaje}</div>}
         </form>
